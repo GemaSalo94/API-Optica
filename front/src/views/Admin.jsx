@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Servicios from "./admin/Servicios";
+import Tramos from "./admin/Tramos";
 
 const SECCIONES = [
   { id: "servicios", label: "Servicios" },
@@ -52,9 +53,7 @@ export default function Admin() {
       </nav>
 
       {seccion === "servicios" && <Servicios />}
-      {seccion === "tramos" && (
-        <p className="text-slate-500">Tramos: pendiente</p>
-      )}
+      {seccion === "tramos" && <Tramos />}
       {seccion === "clientes" && (
         <p className="text-slate-500">Clientes: pendiente</p>
       )}

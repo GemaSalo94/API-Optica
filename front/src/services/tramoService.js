@@ -13,3 +13,7 @@ export const crearTramo = async (tramo) => {
 export const eliminarTramo = async (id) => {
   await api.delete(`/tramos/${id}`);
 };
+export const actualizarTramo = async (id, tramo) => {
+  const { data } = await api.put(`/tramos/${id}`, tramo);
+  return data;
+};
