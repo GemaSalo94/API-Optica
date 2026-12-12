@@ -3,6 +3,8 @@ import Login from "./views/Login";
 import Registro from "./views/Registro";
 import Citas from "./views/Citas";
 import RutaProtegida from "./components/RutaProtegida";
+import Admin from "./views/Admin";
+import RutaAdmin from "./components/RutaAdmin";
 
 export default function App() {
   return (
@@ -15,6 +17,14 @@ export default function App() {
           <RutaProtegida>
             <Citas />
           </RutaProtegida>
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          <RutaAdmin>
+            <Admin />
+          </RutaAdmin>
         }
       />
       <Route path="*" element={<Navigate to="/citas" replace />} />

@@ -9,6 +9,7 @@ import {
 } from "../services/citaService";
 import { listarClientes, miPerfil } from "../services/clienteService";
 import { listarServicios } from "../services/servicioService";
+import { Link } from "react-router-dom";
 
 const FORM_INICIAL = { idCliente: "", idServicio: "", fecha: "", hora: "" };
 
@@ -130,6 +131,11 @@ export default function Citas() {
         <h1 className="text-2xl font-bold">Citas</h1>
         <div className="flex items-center gap-4">
           <span className="text-sm text-slate-600">{usuario?.email}</span>
+          {!esCliente && (
+            <Link to="/admin" className="text-blue-600 hover:underline text-sm">
+              Panel deAdministración
+            </Link>
+          )}
           <button
             onClick={logout}
             className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700"
