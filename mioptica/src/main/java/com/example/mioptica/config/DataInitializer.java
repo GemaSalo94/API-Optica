@@ -41,7 +41,7 @@ public class DataInitializer implements CommandLineRunner {
         }
         Usuario admin = new Usuario();
         admin.setEmail("admin@mioptica.com");
-        admin.setPassword(passwordEncoder.encode("admin1234"));
+        admin.setPassword(passwordEncoder.encode("admin0123456"));
         admin.setRol("ADMIN");
         usuarioRepository.save(admin);
         System.out.println("DataInitializer: usuario ADMIN creado");
