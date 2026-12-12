@@ -62,10 +62,10 @@ npm run dev
 
 ## Usuarios de prueba
 
-| Email                  | Contraseña    | Rol       |
-| :--------------------- | :------------ | :-------- |
-| `admin@mioptica.com`   | `admin1234`   | `ADMIN`   |
-| `cliente@mioptica.com` | `cliente1234` | `CLIENTE` |
+| Email                  | Contraseña     | Rol       |
+| :--------------------- | :------------- | :-------- |
+| `admin@mioptica.com`   | `admin0123456` | `ADMIN`   |
+| `cliente@mioptica.com` | `cliente1234`  | `CLIENTE` |
 
 ## Estructura
 
