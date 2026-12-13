@@ -8,6 +8,7 @@ const INICIAL = {
   nombre: "",
   apellidos: "",
   telefono: "",
+  dni: "",
   email: "",
   password: "",
 };
@@ -110,6 +111,20 @@ export default function Registro() {
               pattern="(\+34)?[0-9]{9}"
               title="9 dígitos, con o sin +34 delante"
               placeholder="612345678"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 placeholder-slate-400 outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500"
+            />
+          </label>
+          <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
+            DNI / NIF
+            <input
+              name="dni"
+              value={form.dni}
+              onChange={handleChange}
+              required
+              maxLength={9}
+              pattern="[0-9]{8}[A-Za-z]"
+              title="8 números y una letra (ej. 12345678Z)"
+              placeholder="12345678Z"
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 placeholder-slate-400 outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500"
             />
           </label>

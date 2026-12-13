@@ -21,5 +21,10 @@ public record RegistroRequestDTO(
 
         @NotBlank(message = "El teléfono es obligatorio")
         @Pattern(regexp = "^(\\+34)?[0-9]{9}$", message = "Teléfono no válido")
-        String telefono
+        String telefono,
+
+        @NotBlank(message = "El DNI/NIF es obligatorio")
+        @Pattern(regexp = "^[0-9]{8}[A-Za-z]$",
+                message = "DNI/NIF no válido (8 números y una letra)")
+        String dni
 ) {}
