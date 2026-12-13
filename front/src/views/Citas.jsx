@@ -175,6 +175,29 @@ export default function Citas() {
                 Administración
               </Link>
             )}
+            {esCliente && (
+              <Link
+                to="/perfil"
+                title="Mis datos"
+                aria-label="Mis datos"
+                className="rounded-lg p-1.5 text-white transition hover:bg-white/15"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
+              </Link>
+            )}
             <button
               onClick={() =>
                 setConfirmacion({
@@ -343,8 +366,12 @@ export default function Citas() {
               <table className="min-w-full divide-y divide-slate-200 text-sm">
                 <thead className="bg-slate-50">
                   <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
-                    <th className="px-6 py-3 font-semibold">ID</th>
-                    <th className="px-6 py-3 font-semibold">Cliente</th>
+                    {!esCliente && (
+                      <th className="px-6 py-3 font-semibold">ID</th>
+                    )}
+                    {!esCliente && (
+                      <th className="px-6 py-3 font-semibold">Cliente</th>
+                    )}
                     <th className="px-6 py-3 font-semibold">Servicio</th>
                     <th className="px-6 py-3 font-semibold">Inicio</th>
                     <th className="px-6 py-3 font-semibold">Fin</th>
@@ -357,10 +384,14 @@ export default function Citas() {
                 <tbody className="divide-y divide-slate-100">
                   {citas.map((c) => (
                     <tr key={c.id} className="transition hover:bg-slate-50">
-                      <td className="px-6 py-3 text-slate-500">{c.id}</td>
-                      <td className="px-6 py-3 font-medium text-slate-900">
-                        {c.nombreCliente}
-                      </td>
+                      {!esCliente && (
+                        <td className="px-6 py-3 text-slate-500">{c.id}</td>
+                      )}
+                      {!esCliente && (
+                        <td className="px-6 py-3 font-medium text-slate-900">
+                          {c.nombreCliente}
+                        </td>
+                      )}
                       <td className="px-6 py-3 text-slate-700">
                         {c.nombreServicio}
                       </td>
