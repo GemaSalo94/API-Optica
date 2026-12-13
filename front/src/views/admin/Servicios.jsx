@@ -8,7 +8,6 @@ import {
 
 const FORM_INICIAL = { nombre: "", duracionMin: "" };
 
-// Traduce la respuesta de error del back (Map de validación o {message})
 const leerError = (err) => {
   const data = err.response?.data;
   if (!data) return "No se pudo conectar con el servidor";
@@ -16,6 +15,9 @@ const leerError = (err) => {
   if (data.message) return data.message;
   return Object.values(data).join(" · ");
 };
+
+const CLASES_INPUT =
+  "w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 placeholder-slate-400 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/30";
 
 export default function Servicios() {
   const [servicios, setServicios] = useState([]);
@@ -76,7 +78,6 @@ export default function Servicios() {
     ) {
       return;
     }
-
     setError("");
     try {
       await eliminarServicio(id);
@@ -89,101 +90,137 @@ export default function Servicios() {
 
   return (
     <div className="space-y-6">
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white p-4 rounded shadow space-y-3"
-      >
-        <h2 className="font-semibold text-slate-800">
-          {editandoId ? `Editando servicio #${editandoId}` : "Nuevo servicio"}
-        </h2>
-
-        {error && (
-          <p className="text-sm text-red-700 bg-red-50 p-2 rounded">{error}</p>
-        )}
-
-        <div className="flex flex-col sm:flex-row gap-3">
-          <input
-            name="nombre"
-            value={form.nombre}
-            onChange={handleChange}
-            required
-            maxLength={100}
-            placeholder="Nombre (ej. Revisión de vista)"
-            className="flex-1 border rounded px-3 py-2"
-          />
-          <input
-            name="duracionMin"
-            type="number"
-            min="1"
-            max="120"
-            value={form.duracionMin}
-            onChange={handleChange}
-            required
-            placeholder="Duración (min)"
-            className="sm:w-44 border rounded px-3 py-2"
-          />
+      <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-200 px-6 py-4">
+          <h2 className="font-semibold text-slate-900">
+            {editandoId ? `Editando servicio #${editandoId}` : "Nuevo servicio"}
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Nombre y duración en minutos (máx. 120)
+          </p>
         </div>
 
-        <div className="flex gap-2">
-          <button
-            type="submit"
-            className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
-          >
-            {editandoId ? "Guardar cambios" : "Añadir servicio"}
-          </button>
-          {editandoId && (
-            <button
-              type="button"
-              onClick={handleCancelarEdicion}
-              className="bg-slate-200 text-slate-800 px-4 py-2 rounded hover:bg-slate-300"
-            >
-              Cancelar
-            </button>
+        <form onSubmit={handleSubmit} className="space-y-4 p-6">
+          {error && (
+            <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              {error}
+            </p>
           )}
-        </div>
-      </form>
 
-      {cargando ? (
-        <p className="text-slate-500">Cargando...</p>
-      ) : servicios.length === 0 ? (
-        <p className="text-slate-500">No hay servicios creados.</p>
-      ) : (
-        <div className="overflow-x-auto bg-white rounded shadow">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-slate-200 text-left">
-                <th className="p-2 border">ID</th>
-                <th className="p-2 border">Nombre</th>
-                <th className="p-2 border">Duración</th>
-                <th className="p-2 border">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {servicios.map((s) => (
-                <tr key={s.id} className="hover:bg-slate-50">
-                  <td className="p-2 border">{s.id}</td>
-                  <td className="p-2 border">{s.nombre}</td>
-                  <td className="p-2 border">{s.duracionMin} min</td>
-                  <td className="p-2 border space-x-3 whitespace-nowrap">
-                    <button
-                      onClick={() => handleEditar(s)}
-                      className="text-blue-600 hover:underline"
-                    >
-                      Editar
-                    </button>
-                    <button
-                      onClick={() => handleEliminar(s.id)}
-                      className="text-red-600 hover:underline"
-                    >
-                      Eliminar
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex-1">
+              <label className="mb-1 block text-sm font-medium text-slate-700">
+                Nombre
+              </label>
+              <input
+                name="nombre"
+                value={form.nombre}
+                onChange={handleChange}
+                required
+                maxLength={100}
+                placeholder="Ej. Revisión de vista"
+                className={CLASES_INPUT}
+              />
+            </div>
+
+            <div className="sm:w-48">
+              <label className="mb-1 block text-sm font-medium text-slate-700">
+                Duración (min)
+              </label>
+              <input
+                name="duracionMin"
+                type="number"
+                min="1"
+                max="120"
+                value={form.duracionMin}
+                onChange={handleChange}
+                required
+                placeholder="30"
+                className={CLASES_INPUT}
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              className="cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark"
+            >
+              {editandoId ? "Guardar cambios" : "Añadir servicio"}
+            </button>
+            {editandoId && (
+              <button
+                type="button"
+                onClick={handleCancelarEdicion}
+                className="cursor-pointer rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+              >
+                Cancelar
+              </button>
+            )}
+          </div>
+        </form>
+      </section>
+
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+          <h2 className="font-semibold text-slate-900">Servicios</h2>
+          <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand">
+            {servicios.length}
+          </span>
         </div>
-      )}
+
+        {cargando ? (
+          <p className="p-6 text-sm text-slate-500">Cargando...</p>
+        ) : servicios.length === 0 ? (
+          <p className="p-6 text-sm text-slate-500">
+            No hay servicios creados.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200 text-sm">
+              <thead className="bg-slate-50">
+                <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
+                  <th className="px-6 py-3 font-semibold">ID</th>
+                  <th className="px-6 py-3 font-semibold">Nombre</th>
+                  <th className="px-6 py-3 font-semibold">Duración</th>
+                  <th className="px-6 py-3 text-right font-semibold">
+                    Acciones
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {servicios.map((s) => (
+                  <tr key={s.id} className="transition hover:bg-slate-50">
+                    <td className="px-6 py-3 text-slate-500">{s.id}</td>
+                    <td className="px-6 py-3 font-medium text-slate-900">
+                      {s.nombre}
+                    </td>
+                    <td className="px-6 py-3 text-slate-700">
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                        {s.duracionMin} min
+                      </span>
+                    </td>
+                    <td className="px-6 py-3 text-right whitespace-nowrap">
+                      <button
+                        onClick={() => handleEditar(s)}
+                        className="cursor-pointer rounded-md px-2 py-1 text-sm font-medium text-brand transition hover:bg-brand-soft"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        onClick={() => handleEliminar(s.id)}
+                        className="ml-1 cursor-pointer rounded-md px-2 py-1 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                      >
+                        Eliminar
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
