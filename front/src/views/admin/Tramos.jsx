@@ -33,6 +33,9 @@ const leerError = (err) => {
 // El back devuelve "09:00:00"; el input type="time" necesita "09:00"
 const aHoraInput = (hora) => (hora ? hora.slice(0, 5) : "");
 
+const CLASES_INPUT =
+  "w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 placeholder-slate-400 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/30";
+
 export default function Tramos() {
   const [tramos, setTramos] = useState([]);
   const [form, setForm] = useState(FORM_INICIAL);
@@ -96,7 +99,6 @@ export default function Tramos() {
     if (!window.confirm("¿Estás seguro de que deseas eliminar este tramo?")) {
       return;
     }
-
     setError("");
     try {
       await eliminarTramo(id);
@@ -113,130 +115,179 @@ export default function Tramos() {
 
   return (
     <div className="space-y-6">
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white p-4 rounded shadow space-y-3"
-      >
-        <h2 className="font-semibold text-slate-800">
-          {editandoId ? `Editando tramo #${editandoId}` : "Nuevo tramo horario"}
-        </h2>
-
-        {error && (
-          <p className="text-sm text-red-700 bg-red-50 p-2 rounded">{error}</p>
-        )}
-
-        <div className="flex flex-col sm:flex-row gap-3">
-          <select
-            name="diaSemana"
-            value={form.diaSemana}
-            onChange={handleChange}
-            required
-            className="flex-1 border rounded px-3 py-2"
-          >
-            {DIAS.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
-
-          <input
-            name="horaInicio"
-            type="time"
-            value={form.horaInicio}
-            onChange={handleChange}
-            required
-            className="sm:w-40 border rounded px-3 py-2"
-          />
-
-          <input
-            name="horaFin"
-            type="time"
-            value={form.horaFin}
-            onChange={handleChange}
-            required
-            className="sm:w-40 border rounded px-3 py-2"
-          />
+      <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-200 px-6 py-4">
+          <h2 className="font-semibold text-slate-900">
+            {editandoId
+              ? `Editando tramo #${editandoId}`
+              : "Nuevo tramo horario"}
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            La hora de fin debe ser posterior a la de inicio y sin solapes ese
+            día
+          </p>
         </div>
 
-        <div className="flex gap-2">
-          <button
-            type="submit"
-            className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
-          >
-            {editandoId ? "Guardar cambios" : "Añadir tramo"}
-          </button>
-          {editandoId && (
-            <button
-              type="button"
-              onClick={handleCancelarEdicion}
-              className="bg-slate-200 text-slate-800 px-4 py-2 rounded hover:bg-slate-300"
-            >
-              Cancelar
-            </button>
+        <form onSubmit={handleSubmit} className="space-y-4 p-6">
+          {error && (
+            <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              {error}
+            </p>
           )}
-        </div>
-      </form>
 
-      <div className="flex items-center gap-3">
-        <label className="text-sm text-slate-600">Filtrar por día:</label>
-        <select
-          value={filtroDia}
-          onChange={(e) => setFiltroDia(e.target.value)}
-          className="border rounded px-3 py-1 text-sm"
-        >
-          <option value="">Todos</option>
-          {DIAS.map((d) => (
-            <option key={d} value={d}>
-              {d}
-            </option>
-          ))}
-        </select>
-      </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex-1">
+              <label className="mb-1 block text-sm font-medium text-slate-700">
+                Día
+              </label>
+              <select
+                name="diaSemana"
+                value={form.diaSemana}
+                onChange={handleChange}
+                required
+                className={CLASES_INPUT}
+              >
+                {DIAS.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-      {cargando ? (
-        <p className="text-slate-500">Cargando...</p>
-      ) : visibles.length === 0 ? (
-        <p className="text-slate-500">No hay tramos para ese día.</p>
-      ) : (
-        <div className="overflow-x-auto bg-white rounded shadow">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-slate-200 text-left">
-                <th className="p-2 border">ID</th>
-                <th className="p-2 border">Día</th>
-                <th className="p-2 border">Inicio</th>
-                <th className="p-2 border">Fin</th>
-                <th className="p-2 border">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibles.map((t) => (
-                <tr key={t.id} className="hover:bg-slate-50">
-                  <td className="p-2 border">{t.id}</td>
-                  <td className="p-2 border">{t.diaSemana}</td>
-                  <td className="p-2 border">{aHoraInput(t.horaInicio)}</td>
-                  <td className="p-2 border">{aHoraInput(t.horaFin)}</td>
-                  <td className="p-2 border space-x-3 whitespace-nowrap">
-                    <button
-                      onClick={() => handleEditar(t)}
-                      className="text-blue-600 hover:underline"
-                    >
-                      Editar
-                    </button>
-                    <button
-                      onClick={() => handleEliminar(t.id)}
-                      className="text-red-600 hover:underline"
-                    >
-                      Eliminar
-                    </button>
-                  </td>
-                </tr>
+            <div className="sm:w-40">
+              <label className="mb-1 block text-sm font-medium text-slate-700">
+                Hora inicio
+              </label>
+              <input
+                name="horaInicio"
+                type="time"
+                value={form.horaInicio}
+                onChange={handleChange}
+                required
+                className={CLASES_INPUT}
+              />
+            </div>
+
+            <div className="sm:w-40">
+              <label className="mb-1 block text-sm font-medium text-slate-700">
+                Hora fin
+              </label>
+              <input
+                name="horaFin"
+                type="time"
+                value={form.horaFin}
+                onChange={handleChange}
+                required
+                className={CLASES_INPUT}
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              className="cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark"
+            >
+              {editandoId ? "Guardar cambios" : "Añadir tramo"}
+            </button>
+            {editandoId && (
+              <button
+                type="button"
+                onClick={handleCancelarEdicion}
+                className="cursor-pointer rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+              >
+                Cancelar
+              </button>
+            )}
+          </div>
+        </form>
+      </section>
+
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex flex-col gap-3 border-b border-slate-200 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <h2 className="font-semibold text-slate-900">Tramos horarios</h2>
+            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand">
+              {visibles.length}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label className="text-sm text-slate-500">Filtrar por día</label>
+            <select
+              value={filtroDia}
+              onChange={(e) => setFiltroDia(e.target.value)}
+              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/30"
+            >
+              <option value="">Todos</option>
+              {DIAS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
               ))}
-            </tbody>
-          </table>
+            </select>
+          </div>
         </div>
-      )}
+
+        {cargando ? (
+          <p className="p-6 text-sm text-slate-500">Cargando...</p>
+        ) : visibles.length === 0 ? (
+          <p className="p-6 text-sm text-slate-500">
+            No hay tramos para ese día.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200 text-sm">
+              <thead className="bg-slate-50">
+                <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
+                  <th className="px-6 py-3 font-semibold">ID</th>
+                  <th className="px-6 py-3 font-semibold">Día</th>
+                  <th className="px-6 py-3 font-semibold">Inicio</th>
+                  <th className="px-6 py-3 font-semibold">Fin</th>
+                  <th className="px-6 py-3 text-right font-semibold">
+                    Acciones
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {visibles.map((t) => (
+                  <tr key={t.id} className="transition hover:bg-slate-50">
+                    <td className="px-6 py-3 text-slate-500">{t.id}</td>
+                    <td className="px-6 py-3 font-medium text-slate-900">
+                      {t.diaSemana}
+                    </td>
+                    <td className="px-6 py-3">
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                        {aHoraInput(t.horaInicio)}
+                      </span>
+                    </td>
+                    <td className="px-6 py-3">
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                        {aHoraInput(t.horaFin)}
+                      </span>
+                    </td>
+                    <td className="px-6 py-3 text-right whitespace-nowrap">
+                      <button
+                        onClick={() => handleEditar(t)}
+                        className="cursor-pointer rounded-md px-2 py-1 text-sm font-medium text-brand transition hover:bg-brand-soft"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        onClick={() => handleEliminar(t.id)}
+                        className="ml-1 cursor-pointer rounded-md px-2 py-1 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                      >
+                        Eliminar
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
