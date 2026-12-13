@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
   listarCitas,
@@ -9,9 +10,21 @@ import {
 } from "../services/citaService";
 import { listarClientes, miPerfil } from "../services/clienteService";
 import { listarServicios } from "../services/servicioService";
-import { Link } from "react-router-dom";
+import ModalConfirmacion from "../components/ModalConfirmacion";
+import logo from "../assets/logo.jpg";
 
 const FORM_INICIAL = { idCliente: "", idServicio: "", fecha: "", hora: "" };
+
+const COLOR_ESTADO = {
+  PENDIENTE: "bg-amber-100 text-amber-700",
+  COMPLETADA: "bg-emerald-100 text-emerald-700",
+  CANCELADA: "bg-red-100 text-red-700",
+};
+
+const CLASES_INPUT =
+  "w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 placeholder-slate-400 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/30";
+
+const CLASES_LABEL = "mb-1 block text-sm font-medium text-slate-700";
 
 export default function Citas() {
   const { usuario, logout } = useAuth();
@@ -26,6 +39,7 @@ export default function Citas() {
   const [mostrarForm, setMostrarForm] = useState(false);
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(true);
+  const [confirmacion, setConfirmacion] = useState(null);
 
   const cargarCitas = () => listarCitas().then(setCitas);
 
@@ -43,7 +57,6 @@ export default function Citas() {
       .finally(() => setCargando(false));
   }, [esCliente]);
 
-  // Pedir huecos cuando cambia fecha o servicio
   useEffect(() => {
     if (!form.fecha || !form.idServicio) return;
 
@@ -91,14 +104,7 @@ export default function Citas() {
     }
   };
 
-  const handleEstado = async (id, estado) => {
-    if (
-      estado === "CANCELADA" &&
-      !window.confirm("¿Estás seguro de que deseas cancelar esta cita?")
-    ) {
-      return;
-    }
-
+  const aplicarEstado = async (id, estado) => {
     setError("");
     try {
       await cambiarEstadoCita(id, estado);
@@ -111,204 +117,339 @@ export default function Citas() {
     }
   };
 
-  const handleEliminar = async (id) => {
-    if (!window.confirm("¿Estás seguro de que deseas eliminar esta cita?")) {
+  const handleEstado = (id, estado) => {
+    if (estado === "CANCELADA") {
+      setConfirmacion({
+        titulo: "Cancelar cita",
+        mensaje: "¿Estás seguro de que deseas cancelar esta cita?",
+        accion: () => aplicarEstado(id, estado),
+      });
       return;
     }
+    aplicarEstado(id, estado);
+  };
 
-    setError("");
-    try {
-      await eliminarCita(id);
-      await cargarCitas();
-    } catch {
-      setError("Error al eliminar la cita");
-    }
+  const handleEliminar = (id) => {
+    setConfirmacion({
+      titulo: "Eliminar cita",
+      mensaje: "¿Estás seguro de que deseas eliminar esta cita?",
+      accion: async () => {
+        setError("");
+        try {
+          await eliminarCita(id);
+          await cargarCitas();
+        } catch {
+          setError("Error al eliminar la cita");
+        }
+      },
+    });
   };
 
   return (
-    <div className="p-8 max-w-5xl mx-auto">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Citas</h1>
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-slate-600">{usuario?.email}</span>
-          {!esCliente && (
-            <Link to="/admin" className="text-blue-600 hover:underline text-sm">
-              Panel deAdministración
-            </Link>
-          )}
+    <div className="min-h-screen bg-slate-50">
+      <header className="bg-brand shadow-sm">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <img
+              src={logo}
+              alt="Logo Mi Óptica"
+              className="h-9 w-9 rounded-full object-cover ring-2 ring-white/60"
+            />
+            <div className="leading-tight">
+              <p className="font-bold text-white">Mi Óptica</p>
+              <p className="text-xs text-white/80">
+                {esCliente ? "Mis citas" : "Gestión de citas"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span className="hidden text-sm text-white/80 sm:block">
+              {usuario?.email}
+            </span>
+            {!esCliente && (
+              <Link
+                to="/admin"
+                className="rounded-lg px-3 py-1.5 text-sm font-medium text-white transition hover:bg-white/15"
+              >
+                Administración
+              </Link>
+            )}
+            <button
+              onClick={() =>
+                setConfirmacion({
+                  titulo: "Cerrar sesión",
+                  mensaje: "¿Estás seguro de que deseas cerrar sesión?",
+                  accion: logout,
+                })
+              }
+              className="cursor-pointer rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-brand transition hover:bg-white/90"
+            >
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">
+              {esCliente ? "Mis citas" : "Citas"}
+            </h1>
+            <p className="mt-1 text-sm text-slate-500">
+              {esCliente
+                ? "Reserva una nueva cita o cancela las que no puedas atender"
+                : "Todas las citas de la óptica"}
+            </p>
+          </div>
+
           <button
-            onClick={logout}
-            className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700"
+            onClick={() => setMostrarForm(!mostrarForm)}
+            className="cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark"
           >
-            Cerrar sesión
+            {mostrarForm ? "Cancelar" : "Nueva cita"}
           </button>
         </div>
-      </div>
 
-      <button
-        onClick={() => setMostrarForm(!mostrarForm)}
-        className="mb-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-      >
-        {mostrarForm ? "Cancelar" : "Nueva cita"}
-      </button>
+        {error && (
+          <p className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
 
-      {error && <p className="text-red-600 mb-4">{error}</p>}
+        {mostrarForm && (
+          <section className="mb-6 rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-200 px-6 py-4">
+              <h2 className="font-semibold text-slate-900">Nueva cita</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Elige servicio, fecha y una hora disponible
+              </p>
+            </div>
 
-      {mostrarForm && (
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white p-4 rounded shadow mb-6 space-y-3"
-        >
-          {esCliente ? (
-            <p className="text-sm text-slate-600">
-              Cita para:{" "}
-              <strong>
-                {clientePropio?.nombre} {clientePropio?.apellidos}
-              </strong>
+            <form onSubmit={handleSubmit} className="space-y-4 p-6">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {esCliente ? (
+                  <div className="sm:col-span-2 rounded-lg bg-brand-soft px-4 py-3 text-sm text-slate-700">
+                    Cita para:{" "}
+                    <strong className="text-slate-900">
+                      {clientePropio?.nombre} {clientePropio?.apellidos}
+                    </strong>
+                  </div>
+                ) : (
+                  <div className="sm:col-span-2">
+                    <label className={CLASES_LABEL}>Cliente</label>
+                    <select
+                      name="idCliente"
+                      value={form.idCliente}
+                      onChange={handleChange}
+                      required
+                      className={CLASES_INPUT}
+                    >
+                      <option value="">Selecciona cliente</option>
+                      {clientes.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.nombre} {c.apellidos}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div className="sm:col-span-2">
+                  <label className={CLASES_LABEL}>Servicio</label>
+                  <select
+                    name="idServicio"
+                    value={form.idServicio}
+                    onChange={handleChange}
+                    required
+                    className={CLASES_INPUT}
+                  >
+                    <option value="">Selecciona servicio</option>
+                    {servicios.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.nombre} ({s.duracionMin} min)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className={CLASES_LABEL}>Fecha</label>
+                  <input
+                    type="date"
+                    name="fecha"
+                    value={form.fecha}
+                    onChange={handleChange}
+                    required
+                    className={CLASES_INPUT}
+                  />
+                </div>
+
+                <div>
+                  <label className={CLASES_LABEL}>Hora disponible</label>
+                  <select
+                    name="hora"
+                    value={form.hora}
+                    onChange={handleChange}
+                    required
+                    disabled={!form.fecha || !form.idServicio}
+                    className={`${CLASES_INPUT} disabled:bg-slate-100 disabled:text-slate-400`}
+                  >
+                    <option value="">
+                      {!form.fecha || !form.idServicio
+                        ? "Elige servicio y fecha"
+                        : horas.length === 0
+                          ? "No hay disponibilidad"
+                          : "Selecciona hora"}
+                    </option>
+                    {horas.map((h) => (
+                      <option key={h} value={h}>
+                        {h}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark"
+              >
+                Guardar cita
+              </button>
+            </form>
+          </section>
+        )}
+
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+            <h2 className="font-semibold text-slate-900">
+              {esCliente ? "Mis citas" : "Listado de citas"}
+            </h2>
+            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand">
+              {citas.length}
+            </span>
+          </div>
+
+          {cargando ? (
+            <p className="p-6 text-sm text-slate-500">Cargando...</p>
+          ) : citas.length === 0 ? (
+            <p className="p-6 text-sm text-slate-500">
+              No tienes citas todavía.
             </p>
           ) : (
-            <select
-              name="idCliente"
-              value={form.idCliente}
-              onChange={handleChange}
-              required
-              className="w-full border rounded px-3 py-2"
-            >
-              <option value="">Selecciona cliente</option>
-              {clientes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nombre} {c.apellidos}
-                </option>
-              ))}
-            </select>
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-slate-200 text-sm">
+                <thead className="bg-slate-50">
+                  <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
+                    <th className="px-6 py-3 font-semibold">ID</th>
+                    <th className="px-6 py-3 font-semibold">Cliente</th>
+                    <th className="px-6 py-3 font-semibold">Servicio</th>
+                    <th className="px-6 py-3 font-semibold">Inicio</th>
+                    <th className="px-6 py-3 font-semibold">Fin</th>
+                    <th className="px-6 py-3 font-semibold">Estado</th>
+                    <th className="px-6 py-3 text-right font-semibold">
+                      Acciones
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {citas.map((c) => (
+                    <tr key={c.id} className="transition hover:bg-slate-50">
+                      <td className="px-6 py-3 text-slate-500">{c.id}</td>
+                      <td className="px-6 py-3 font-medium text-slate-900">
+                        {c.nombreCliente}
+                      </td>
+                      <td className="px-6 py-3 text-slate-700">
+                        {c.nombreServicio}
+                      </td>
+                      <td className="px-6 py-3 text-slate-700">
+                        {new Date(c.fechaHora).toLocaleString("es-ES", {
+                          dateStyle: "short",
+                          timeStyle: "short",
+                        })}
+                      </td>
+                      <td className="px-6 py-3 text-slate-700">
+                        {new Date(c.horaFin).toLocaleString("es-ES", {
+                          dateStyle: "short",
+                          timeStyle: "short",
+                        })}
+                      </td>
+                      <td className="px-6 py-3">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                            COLOR_ESTADO[c.estado] ??
+                            "bg-slate-100 text-slate-600"
+                          }`}
+                        >
+                          {c.estado}
+                        </span>
+                      </td>
+                      <td className="px-6 py-3 text-right whitespace-nowrap">
+                        {esCliente ? (
+                          c.estado === "PENDIENTE" && (
+                            <button
+                              onClick={() => handleEstado(c.id, "CANCELADA")}
+                              className="cursor-pointer rounded-md px-2 py-1 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                            >
+                              Cancelar
+                            </button>
+                          )
+                        ) : (
+                          <>
+                            {c.estado === "PENDIENTE" && (
+                              <>
+                                <button
+                                  onClick={() =>
+                                    handleEstado(c.id, "COMPLETADA")
+                                  }
+                                  className="cursor-pointer rounded-md px-2 py-1 text-sm font-medium text-emerald-600 transition hover:bg-emerald-50"
+                                >
+                                  Completar
+                                </button>
+                                <button
+                                  onClick={() =>
+                                    handleEstado(c.id, "CANCELADA")
+                                  }
+                                  className="cursor-pointer rounded-md px-2 py-1 text-sm font-medium text-amber-600 transition hover:bg-amber-50"
+                                >
+                                  Cancelar
+                                </button>
+                              </>
+                            )}
+                            <button
+                              onClick={() => handleEliminar(c.id)}
+                              className="cursor-pointer rounded-md px-2 py-1 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                              title="Eliminar cita"
+                            >
+                              Eliminar
+                            </button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
+        </section>
+      </main>
 
-          <select
-            name="idServicio"
-            value={form.idServicio}
-            onChange={handleChange}
-            required
-            className="w-full border rounded px-3 py-2"
-          >
-            <option value="">Selecciona servicio</option>
-            {servicios.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nombre} ({s.duracionMin} min)
-              </option>
-            ))}
-          </select>
-
-          <input
-            type="date"
-            name="fecha"
-            value={form.fecha}
-            onChange={handleChange}
-            required
-            className="w-full border rounded px-3 py-2"
-          />
-
-          <select
-            name="hora"
-            value={form.hora}
-            onChange={handleChange}
-            required
-            disabled={!form.fecha || !form.idServicio}
-            className="w-full border rounded px-3 py-2 disabled:bg-slate-100"
-          >
-            <option value="">
-              {!form.fecha || !form.idServicio
-                ? "Elige servicio y fecha"
-                : horas.length === 0
-                  ? "No hay disponibilidad"
-                  : "Selecciona hora"}
-            </option>
-            {horas.map((h) => (
-              <option key={h} value={h}>
-                {h}
-              </option>
-            ))}
-          </select>
-
-          <button
-            type="submit"
-            className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
-          >
-            Guardar cita
-          </button>
-        </form>
-      )}
-
-      {cargando ? (
-        <p className="text-slate-500">Cargando...</p>
-      ) : (
-        <table className="w-full text-sm border-collapse">
-          <thead>
-            <tr className="bg-slate-200 text-left">
-              <th className="p-2 border">ID</th>
-              <th className="p-2 border">Cliente</th>
-              <th className="p-2 border">Servicio</th>
-              <th className="p-2 border">Inicio</th>
-              <th className="p-2 border">Fin</th>
-              <th className="p-2 border">Estado</th>
-              <th className="p-2 border">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {citas.map((c) => (
-              <tr key={c.id} className="hover:bg-slate-50">
-                <td className="p-2 border">{c.id}</td>
-                <td className="p-2 border">{c.nombreCliente}</td>
-                <td className="p-2 border">{c.nombreServicio}</td>
-                <td className="p-2 border">
-                  {new Date(c.fechaHora).toLocaleString("es-ES")}
-                </td>
-                <td className="p-2 border">
-                  {new Date(c.horaFin).toLocaleString("es-ES")}
-                </td>
-                <td className="p-2 border">{c.estado}</td>
-                <td className="p-2 border space-x-2 whitespace-nowrap">
-                  {esCliente ? (
-                    c.estado === "PENDIENTE" && (
-                      <button
-                        onClick={() => handleEstado(c.id, "CANCELADA")}
-                        className="text-red-600 hover:underline"
-                      >
-                        Cancelar
-                      </button>
-                    )
-                  ) : (
-                    <>
-                      {c.estado === "PENDIENTE" && (
-                        <>
-                          <button
-                            onClick={() => handleEstado(c.id, "COMPLETADA")}
-                            className="text-green-600 hover:underline"
-                          >
-                            Completar
-                          </button>
-                          <button
-                            onClick={() => handleEstado(c.id, "CANCELADA")}
-                            className="text-orange-600 hover:underline"
-                          >
-                            Cancelar
-                          </button>
-                        </>
-                      )}
-                      <button
-                        onClick={() => handleEliminar(c.id)}
-                        className="text-red-700 hover:opacity-70"
-                        title="Eliminar cita"
-                      >
-                        🗑️
-                      </button>
-                    </>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      <ModalConfirmacion
+        abierto={!!confirmacion}
+        titulo={confirmacion?.titulo}
+        mensaje={confirmacion?.mensaje}
+        textoConfirmar="Continuar"
+        textoCancelar="Cancelar"
+        onConfirmar={() => {
+          const accion = confirmacion?.accion;
+          setConfirmacion(null);
+          accion?.();
+        }}
+        onCancelar={() => setConfirmacion(null)}
+      />
     </div>
   );
 }
