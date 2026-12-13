@@ -2,6 +2,7 @@ package com.example.mioptica.controller;
 
 import com.example.mioptica.dto.ClienteRequestDTO;
 import com.example.mioptica.dto.ClienteResponseDTO;
+import com.example.mioptica.dto.MiPerfilRequestDTO;
 import com.example.mioptica.service.ClienteService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -48,4 +49,12 @@ public class ClienteController {
     public void eliminar(@PathVariable Integer id) {
         clienteService.eliminar(id);
     }
+
+    @PutMapping("/mi-perfil")
+    public ClienteResponseDTO actualizarMiPerfil(
+            @Valid @RequestBody MiPerfilRequestDTO dto,
+            Authentication authentication) {
+        return clienteService.actualizarMiPerfil(authentication.getName(), dto);
+    }
+
 }

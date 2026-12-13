@@ -26,3 +26,7 @@ export const actualizarCliente = async (id, cliente) => {
 export const eliminarCliente = async (id) => {
   await api.delete(`/clientes/${id}`);
 };
+export const actualizarMiPerfil = async (datos) => {
+  const { data } = await api.put("/clientes/mi-perfil", datos);
+  return data;
+};

@@ -2,6 +2,7 @@ package com.example.mioptica.service;
 
 import com.example.mioptica.dto.ClienteRequestDTO;
 import com.example.mioptica.dto.ClienteResponseDTO;
+import com.example.mioptica.dto.MiPerfilRequestDTO;
 import com.example.mioptica.exceptions.RecursoNoEncontradoException;
 import com.example.mioptica.model.Cliente;
 import com.example.mioptica.model.Usuario;
@@ -52,6 +53,26 @@ public class ClienteService {
     @Transactional
     public void eliminar(Integer id) {
         clienteRepository.delete(buscar(id));
+    }
+
+    @Transactional
+    public ClienteResponseDTO actualizarMiPerfil(String email, MiPerfilRequestDTO dto) {
+        Cliente cliente = clienteRepository.findByUsuarioEmail(email)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No existe cliente para el usuario autenticado: " + email));
+
+        cliente.setNombre(dto.nombre());
+        cliente.setApellidos(dto.apellidos());
+        cliente.setTelefono(dto.telefono());
+        cliente.setDireccion(dto.direccion() == null ? null : dto.direccion().trim());
+
+        if (dto.password() != null && !dto.password().isBlank()) {
+            Usuario usuario = cliente.getUsuario();
+            usuario.setPassword(passwordEncoder.encode(dto.password()));
+            usuarioRepository.save(usuario);
+        }
+
+        return toResponse(clienteRepository.save(cliente));
     }
 
     private void aplicarDatos(Cliente cliente, ClienteRequestDTO dto) {
@@ -158,7 +179,8 @@ public class ClienteService {
                 c.getApellidos(),
                 c.getTelefono(),
                 c.getUsuario() != null ? c.getUsuario().getId() : null,
-                c.getDni()
+                c.getDni(),
+                c.getDireccion()
         );
     }
 }

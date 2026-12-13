@@ -29,6 +29,9 @@ public class Cliente {
     @Column(nullable = false, length = 15)
     private String telefono;
 
+    @Column(length = 150)
+    private String direccion;
+
     @Column(length = 9, unique = true)
     private String dni;
 

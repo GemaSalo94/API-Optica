@@ -5,6 +5,7 @@ import Citas from "./views/Citas";
 import RutaProtegida from "./components/RutaProtegida";
 import Admin from "./views/Admin";
 import RutaAdmin from "./components/RutaAdmin";
+import Perfil from "./views/Perfil";
 
 export default function App() {
   return (
@@ -16,6 +17,14 @@ export default function App() {
         element={
           <RutaProtegida>
             <Citas />
+          </RutaProtegida>
+        }
+      />
+      <Route
+        path="/perfil"
+        element={
+          <RutaProtegida>
+            <Perfil />
           </RutaProtegida>
         }
       />
