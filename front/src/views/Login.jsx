@@ -22,7 +22,7 @@ export default function Login() {
     setCargando(true);
     try {
       await login(form);
-      navigate("/citas");
+      navigate(data.rol === "ADMIN" ? "/admin" : "/citas");
     } catch (err) {
       setError(err.response?.data?.message || "Error al iniciar sesión");
     } finally {
