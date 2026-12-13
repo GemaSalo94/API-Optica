@@ -5,5 +5,6 @@ public record ClienteResponseDTO(
         String nombre,
         String apellidos,
         String telefono,
-        Integer idUsuario
+        Integer idUsuario,
+        String dni
 ) {}

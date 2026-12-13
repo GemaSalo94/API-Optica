@@ -61,6 +61,7 @@ public class DataInitializer implements CommandLineRunner {
         cliente.setNombre("Peter");
         cliente.setApellidos("Parker");
         cliente.setTelefono("639544222");
+        cliente.setDni("12345678Z");
         cliente.setUsuario(usuario);
         clienteRepository.save(cliente);
 

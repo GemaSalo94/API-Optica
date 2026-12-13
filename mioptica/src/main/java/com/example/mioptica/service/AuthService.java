@@ -29,7 +29,7 @@ public class AuthService {
         // reutiliza el mismo camino que el admin: crea usuario CLIENTE + cliente
         clienteService.crear(new ClienteRequestDTO(
                 dto.nombre(), dto.apellidos(), dto.telefono(),
-                dto.email(), dto.password(), null));
+                dto.email(), dto.password(), null, null));
 
         return login(new AuthRequestDTO(dto.email(), dto.password()));
     }

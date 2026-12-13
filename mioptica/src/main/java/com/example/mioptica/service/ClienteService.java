@@ -37,6 +37,7 @@ public class ClienteService {
     public ClienteResponseDTO crear(ClienteRequestDTO dto) {
         Cliente cliente = new Cliente();
         aplicarDatos(cliente, dto);
+        validarDniUnico(dto.dni(), null);
         return toResponse(clienteRepository.save(cliente));
     }
 
@@ -44,6 +45,7 @@ public class ClienteService {
     public ClienteResponseDTO actualizar(Integer id, ClienteRequestDTO dto) {
         Cliente cliente = buscar(id);
         aplicarDatos(cliente, dto);
+        validarDniUnico(dto.dni(), id);
         return toResponse(clienteRepository.save(cliente));
     }
 
@@ -57,6 +59,9 @@ public class ClienteService {
         cliente.setApellidos(dto.apellidos());
         cliente.setTelefono(dto.telefono());
         cliente.setUsuario(resolverUsuario(cliente, dto));
+        if (dto.dni() != null && !dto.dni().isBlank()) {
+            cliente.setDni(dto.dni().trim().toUpperCase());
+        }
     }
 
     /** Decide si vincular, actualizar o crear la cuenta del cliente. */
@@ -99,7 +104,14 @@ public class ClienteService {
         });
         return usuario;
     }
-
+    private void validarDniUnico(String dni, Integer idPropio) {
+        if (dni == null || dni.isBlank()) return;
+        clienteRepository.findByDniIgnoreCase(dni.trim()).ifPresent(otro -> {
+            if (idPropio == null || !otro.getId().equals(idPropio)) {
+                throw new IllegalArgumentException("Ya existe un cliente con ese DNI/NIF");
+            }
+        });
+    }
     private Usuario crearCuenta(ClienteRequestDTO dto) {
         if (usuarioRepository.existsByEmail(dto.email())) {
             throw new IllegalArgumentException("Ya existe un usuario con ese email");
@@ -145,7 +157,8 @@ public class ClienteService {
                 c.getNombre(),
                 c.getApellidos(),
                 c.getTelefono(),
-                c.getUsuario() != null ? c.getUsuario().getId() : null
+                c.getUsuario() != null ? c.getUsuario().getId() : null,
+                c.getDni()
         );
     }
 }

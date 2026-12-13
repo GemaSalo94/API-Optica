@@ -19,5 +19,8 @@ public record ClienteRequestDTO(
         @Size(min = 8, max = 100, message = "La contraseña debe tener entre 8 y 100 caracteres")
         String password,       // solo al crear cliente nuevo
 
-        Integer idUsuario      // alternativa: vincular a un usuario ya existente
+        Integer idUsuario,     // alternativa: vincular a un usuario ya existente
+        @Pattern(regexp = "^[0-9]{8}[A-Za-z]$",
+                message = "DNI/NIF no válido (8 números y una letra)")
+                String dni
 ) {}
